@@ -1,0 +1,359 @@
+{
+  "schema": "wellmanifest.dsl/validation-layers/v1",
+  "layers": [
+    {
+      "id": "L2",
+      "order": 2,
+      "proves": "every Code DSL document conforms to the strict JSON parser and closed wellmanifest.code/json/v1 field set",
+      "rules": [
+        {
+          "id": "CODE-SYNTAX-001",
+          "severity": "error",
+          "proves": "a malformed Code DSL document, wrong schema, unknown property, or invalid scalar fails closed",
+          "remediation": "Validate against schemas/code-dsl.schema.json, remove unknown properties, restore required explicit nulls, and rerun python3 src/code_dsl_check.py validate",
+          "checker": "validate_document",
+          "fixtures": {
+            "accept": {
+              "schema": "wellmanifest.code/json/v1",
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/demo/src/app.py",
+                  "position": null,
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            },
+            "reject": {
+              "schema": "wellmanifest.code/json/v1",
+              "unexpected": true,
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/demo/src/app.py",
+                  "position": null,
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "order": 3,
+      "proves": "every artifact URI stays confined to the workspace root without traversal and every semantic identity uses a non-file stable URI",
+      "rules": [
+        {
+          "id": "CODE-BOUNDARY-001",
+          "severity": "critical",
+          "proves": "no query or result artifact URI escapes the declared workspace root and no semantic identity uses a mutable file URI",
+          "remediation": "Assign a non-file stable URI to semantic entities and rebase every artifact URI inside the declared workspace root before rerunning python3 src/code_dsl_check.py validate",
+          "checker": "validate_document",
+          "fixtures": {
+            "accept": {
+              "schema": "wellmanifest.code/json/v1",
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/demo/src/app.py",
+                  "position": null,
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            },
+            "reject": {
+              "schema": "wellmanifest.code/json/v1",
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/other/secret.py",
+                  "position": null,
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "L4",
+      "order": 4,
+      "proves": "cross-document workspace, query, and snapshot structure satisfies provenance correlation, operand/result invariants, bounds, and canonical ordering",
+      "rules": [
+        {
+          "id": "CODE-SEMANTIC-001",
+          "severity": "error",
+          "proves": "every query and snapshot correlates with its declared workspace, matches operation operands and result fields, respects limits, and preserves canonical ordering",
+          "remediation": "Correlate queries and snapshots to a declared workspace, match operation operands and result fields, sort and deduplicate arrays, and rerun python3 src/code_dsl_check.py validate",
+          "checker": "validate_document",
+          "fixtures": {
+            "accept": {
+              "schema": "wellmanifest.code/json/v1",
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/demo/src/app.py",
+                  "position": null,
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            },
+            "reject": {
+              "schema": "wellmanifest.code/json/v1",
+              "documents": [
+                {
+                  "kind": "workspace",
+                  "workspaceId": "code://workspace/demo",
+                  "rootUri": "file:///workspace/demo",
+                  "locality": "local",
+                  "git": {
+                    "worktree": true,
+                    "branch": "main",
+                    "revision": "0123456789abcdef0123456789abcdef01234567",
+                    "dirty": false
+                  },
+                  "languageServers": [
+                    {
+                      "serverId": "pyright",
+                      "language": "python",
+                      "command": [
+                        "pyright-langserver",
+                        "--stdio"
+                      ],
+                      "transport": "stdio",
+                      "version": "1.1.408",
+                      "configurationDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                    }
+                  ],
+                  "limits": {
+                    "maxLocalWorkspaces": 2,
+                    "maxRemoteWorkspaces": 2,
+                    "maxLanguagesPerWorkspace": 2,
+                    "indexingTimeoutSeconds": 60,
+                    "idleShutdownSeconds": 300
+                  }
+                },
+                {
+                  "kind": "query",
+                  "queryId": "code://query/diag-main",
+                  "workspaceId": "code://workspace/demo",
+                  "operation": "diagnostics",
+                  "documentUri": "file:///workspace/demo/src/app.py",
+                  "position": {
+                    "line": 0,
+                    "character": 0
+                  },
+                  "symbol": null,
+                  "includeDeclaration": null,
+                  "freshness": "live",
+                  "maxResults": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "audit": {
+    "missingLayers": {
+      "L0": "UTF-8 decoding, surrogate rejection, and control-character checks are enforced inside CODE-SYNTAX-001 at L2 rather than as a separate L0 finding family",
+      "L1": "Closed identifier, SHA, digest, Git branch, and RFC 3339 token formats are enforced inside CODE-SYNTAX-001 at L2 rather than as a separate L1 finding family",
+      "L5": "Layer coverage and emitted-code parity are enforced by code_dsl_check.py layers --audit rather than emitted as a Code DSL document finding code",
+      "L6": "Code DSL is purely descriptive (effectModel=descriptive, authoritySchema=null) and cannot express or grant an executable effect"
+    }
+  }
+}

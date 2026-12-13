@@ -1,0 +1,106 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "Adopt validation-layer contract with 3 provable layers and 4 stated omissions",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "examples/dsl-manifest.json",
+    "spec/CODE_DSL_STANDARD.md",
+    "spec/validation-layers.json",
+    "src/code_dsl_check.py",
+    "src/code_dsl_layers.py",
+    "tests/test_code_dsl_layers.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4a54a27901230b5f3b76ee805c7f2fc37bb07463",
+    "targetBranch": "main",
+    "outcome": "Adopt the wellmanifest.dsl/validation-layers/v1 contract in wellmanifest/code-dsl with three provable layers (L2 CODE-SYNTAX-001, L3 CODE-BOUNDARY-001, L4 CODE-SEMANTIC-001), four stated omissions (L0, L1, L5, L6), executable inline fixtures, a deterministic layers --audit CLI subcommand, mutation tests, and synchronized dsl-manifest.json digests.",
+    "nonGoals": [
+      "Do not modify wire schemas in proto/ or schemas/",
+      "Do not modify wellmanifest/dsl or add runtime dependencies"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 2
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Declare Code DSL's three provable layers and four stated omissions in spec/validation-layers.json, implement the dependency-free checker and bidirectional emitted-code audit in src/code_dsl_layers.py, expose layers --audit and extend self_test() in src/code_dsl_check.py, document the gate in spec/CODE_DSL_STANDARD.md, synchronize examples/dsl-manifest.json, and cover every mutation in tests/test_code_dsl_layers.py.",
+      "components": [
+        {
+          "name": "validation-layers-contract",
+          "paths": [
+            "spec/validation-layers.json",
+            "spec/CODE_DSL_STANDARD.md",
+            "src/code_dsl_layers.py",
+            "src/code_dsl_check.py"
+          ]
+        },
+        {
+          "name": "dsl-manifest-and-tests",
+          "paths": [
+            "examples/dsl-manifest.json",
+            "tests/test_code_dsl_layers.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add spec/validation-layers.json and document code_dsl_check.py layers --audit in spec/CODE_DSL_STANDARD.md"
+      ],
+      "dataChanges": [
+        "Register spec/validation-layers.json and src/code_dsl_layers.py and refresh SHA-256 digests in examples/dsl-manifest.json"
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket-013 merge commit via protected PR delivery."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check src tests",
+          "ruff format --check src tests",
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py layers --audit",
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py layers --format json --audit"
+        ],
+        "evidence": "project/ticket-013/README.md"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py validate examples/valid",
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py self-test",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 ../dsl/src/dsl_check.py validate examples/dsl-manifest.json",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "project/ticket-013/README.md"
+      }
+    ]
+  }
+}

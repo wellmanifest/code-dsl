@@ -53,12 +53,22 @@
     {
       "path": "spec/CODE_DSL_STANDARD.md",
       "role": "documentation",
-      "digest": "sha256:d93120edff561d939f4b366d9e602b1a2727283681374a2236f94c49795ca515"
+      "digest": "sha256:cef4b89e9c211c758c8c9fdbbf30ce7fceff893751609fa48ffff25da2c1125b"
+    },
+    {
+      "path": "spec/validation-layers.json",
+      "role": "profile",
+      "digest": "sha256:91939b030ae40031fe9895fb7fb306cb5d8a75586bed15c5c8adbb8314ba6361"
     },
     {
       "path": "src/code_dsl_check.py",
       "role": "parser-contract",
-      "digest": "sha256:19f3e43576f71a969a85d05fd80250151e3e872c77d6fd0ed663517c0d3e0448"
+      "digest": "sha256:3adac9f94841dc510eedb2682b293c0ce5732365afd7a8ec7ae4a752451dae0e"
+    },
+    {
+      "path": "src/code_dsl_layers.py",
+      "role": "parser-contract",
+      "digest": "sha256:6d2ebc6beb10dad5e3854dcb022eb940a51f4fa7de5254ab2057c712a28ab332"
     },
     {
       "path": "src/code_dsl_shapes.py",
@@ -206,6 +216,7 @@
     ],
     "commands": [
       "python3 src/code_dsl_check.py validate examples/valid",
+      "python3 src/code_dsl_check.py layers --audit",
       "python3 src/code_dsl_check.py self-test",
       "python3 -m unittest discover -s tests -v"
     ],
