@@ -18,6 +18,12 @@ _SRC_DIR = str(Path(__file__).resolve().parent)
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
+from code_dsl_layers import (  # noqa: E402
+    LayerContractError,
+    audit_codes,
+    check_layers,
+    load_registry,
+)
 from code_dsl_semantics import Validator  # noqa: E402
 from code_dsl_shapes import (  # noqa: E402
     BOUNDARY,
@@ -54,6 +60,7 @@ __all__ = [
     "Finding",
     "Validator",
     "build_parser",
+    "command_layers",
     "discover",
     "load_and_validate",
     "main",
@@ -298,8 +305,26 @@ def self_test() -> int:
         print("SELF-TEST boundary: root escape was accepted")
         return 1
 
+    layer_report = check_layers(root)
+    if layer_report.failed:
+        for finding in layer_report.findings:
+            print(f"SELF-TEST layers: {finding.code} {finding.path}: {finding.message}")
+        return 1
+
     print("CODE-DSL SELF-TEST PASS")
     return 0
+
+
+def command_layers(root: Path, fmt: str = "text", include_audit: bool = False) -> int:
+    report = check_layers(root)
+    audit: dict[str, Any] | None = None
+    if include_audit:
+        try:
+            audit = audit_codes(root, load_registry(root))
+        except LayerContractError:
+            audit = None
+    print(report.render(fmt, audit=audit))
+    return 1 if report.failed else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -307,6 +332,22 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
     validate = subparsers.add_parser("validate", help="validate a Code DSL file or directory")
     validate.add_argument("target", type=Path)
+    layers = subparsers.add_parser(
+        "layers",
+        help="validate the validation-layer registry and execute every rule fixture",
+    )
+    layers.add_argument(
+        "--root",
+        type=Path,
+        default=Path(__file__).resolve().parents[1],
+        help="repository root",
+    )
+    layers.add_argument("--format", choices=["text", "json"], default="text")
+    layers.add_argument(
+        "--audit",
+        action="store_true",
+        help="include emitted-code parity audit against src/*.py",
+    )
     subparsers.add_parser("self-test", help="run built-in conformance mutations")
     return parser
 
@@ -315,6 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "self-test":
         return self_test()
+    if args.command == "layers":
+        return command_layers(args.root.resolve(), args.format, args.audit)
 
     paths, findings = validate_target(args.target)
     if findings:

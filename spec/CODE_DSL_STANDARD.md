@@ -229,8 +229,14 @@ A conforming producer MUST:
 
 ```bash
 python3 src/code_dsl_check.py validate <file-or-directory>
+python3 src/code_dsl_check.py layers --audit
 python3 src/code_dsl_check.py self-test
 ```
+
+`spec/validation-layers.json` declares Code DSL's three provable validation
+layers (`L2` `CODE-SYNTAX-001`, `L3` `CODE-BOUNDARY-001`, `L4`
+`CODE-SEMANTIC-001`) with executable inline fixtures and explicit reasons for
+omitted layers (`L0`, `L1`, `L5`, `L6`).
 
 It MUST pass the valid examples and reject every invalid example. JSON Schema
 validation alone is insufficient; semantic and boundary checks are required.
