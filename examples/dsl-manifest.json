@@ -254,11 +254,15 @@
         "standard": "wellmanifest.dsl",
         "version": "0.1.0-dev",
         "repository": "https://github.com/wellmanifest/dsl",
-        "revision": "b7d0595c95e5abbb48ebfdbdae0bc6d43c6f82f4",
+        "revision": "98e2be012194840a458ecaa46c2bd6e9b5f9e006",
         "contracts": [
           {
             "ref": "https://wellmanifest.com/schemas/dsl-manifest/v1",
-            "digest": "sha256:34d356b76bbd483372df84bb986e15bb84e9c1f8b11b7dc9e3a6c7276c85ed13"
+            "digest": "sha256:d128a2cab0459fab91788a062875242dc5cfd62fd9f37cab49c8adb42b28901d"
+          },
+          {
+            "ref": "https://wellmanifest.dev/schemas/dsl/validation-layers.v1.json",
+            "digest": "sha256:30abae9e2a51e2a4380311eabc8e363762fde55900ce06c768c950e0858b4ff1"
           }
         ]
       }
