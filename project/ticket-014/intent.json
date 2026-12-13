@@ -1,0 +1,83 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "Pin validation-layers.v1.json contract in dsl-manifest standardsLock",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "examples/dsl-manifest.json",
+    "tests/test_code_dsl_layers.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "308cb361095ed8abe35ff0d408c5d442f440bc31",
+    "targetBranch": "main",
+    "outcome": "Pin the updated wellmanifest/dsl validation-layers.v1.json contract and current schema SHA-256 digests in examples/dsl-manifest.json standardsLock and add a lock/schema regression test in tests/test_code_dsl_layers.py.",
+    "nonGoals": [
+      "Do not modify code-dsl schemas, proto, or runtime validators",
+      "Do not add runtime dependencies"
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Update examples/dsl-manifest.json standardsLock to wellmanifest/dsl revision 98e2be012194840a458ecaa46c2bd6e9b5f9e006 with exact SHA-256 digests for dsl-manifest.schema.json and validation-layers.v1.json, and assert lock + schema validation in tests/test_code_dsl_layers.py.",
+      "components": [
+        {
+          "name": "dsl-manifest-lock-and-tests",
+          "paths": [
+            "examples/dsl-manifest.json",
+            "tests/test_code_dsl_layers.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [
+        "Pin wellmanifest.dsl standardsLock to 98e2be012194840a458ecaa46c2bd6e9b5f9e006 with validation-layers.v1.json digest"
+      ],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert ticket-014 via protected PR delivery."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check src tests",
+          "ruff format --check src tests",
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py layers --audit",
+          "PYTHONDONTWRITEBYTECODE=1 python3 src/code_dsl_check.py self-test",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 ../dsl/src/dsl_check.py validate examples/dsl-manifest.json",
+          "./project/governance-check.sh --base origin/main"
+        ],
+        "evidence": "project/ticket-014/README.md"
+      }
+    ]
+  }
+}

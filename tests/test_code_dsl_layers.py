@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import subprocess
 import sys
@@ -228,6 +229,32 @@ class CodeDslValidationLayersTests(unittest.TestCase):
         )
         self.assertEqual(0, self_test_run.returncode, self_test_run.stderr or self_test_run.stdout)
         self.assertIn("CODE-DSL SELF-TEST PASS", self_test_run.stdout)
+
+    def test_dsl_manifest_pins_validation_layers_schema_and_validates(self) -> None:
+        manifest = json.loads((ROOT / "examples" / "dsl-manifest.json").read_text(encoding="utf-8"))
+        entries = manifest["standardsLock"]["entries"]
+        dsl_entry = next(entry for entry in entries if entry["standard"] == "wellmanifest.dsl")
+        self.assertEqual("98e2be012194840a458ecaa46c2bd6e9b5f9e006", dsl_entry["revision"])
+        expected_ref = "https://wellmanifest.dev/schemas/dsl/validation-layers.v1.json"
+        expected_digest = "sha256:30abae9e2a51e2a4380311eabc8e363762fde55900ce06c768c950e0858b4ff1"
+        contracts = {item["ref"]: item["digest"] for item in dsl_entry["contracts"]}
+        self.assertEqual(expected_digest, contracts.get(expected_ref))
+
+        candidates = [
+            ROOT.parent / "dsl" / "schemas" / "validation-layers.v1.json",
+            ROOT.parents[2] / "dsl" / "schemas" / "validation-layers.v1.json",
+        ]
+        schema_path = next((path for path in candidates if path.is_file()), None)
+        if schema_path is not None:
+            observed = "sha256:" + hashlib.sha256(schema_path.read_bytes()).hexdigest()
+            self.assertEqual(expected_digest, observed)
+            try:
+                from jsonschema import Draft202012Validator
+            except ImportError:
+                return
+            schema = json.loads(schema_path.read_text(encoding="utf-8"))
+            errors = list(Draft202012Validator(schema).iter_errors(self.registry))
+            self.assertEqual([], [err.message for err in errors])
 
 
 if __name__ == "__main__":
