@@ -234,9 +234,9 @@ class CodeDslValidationLayersTests(unittest.TestCase):
         manifest = json.loads((ROOT / "examples" / "dsl-manifest.json").read_text(encoding="utf-8"))
         entries = manifest["standardsLock"]["entries"]
         dsl_entry = next(entry for entry in entries if entry["standard"] == "wellmanifest.dsl")
-        self.assertEqual("98e2be012194840a458ecaa46c2bd6e9b5f9e006", dsl_entry["revision"])
-        expected_ref = "https://wellmanifest.dev/schemas/dsl/validation-layers.v1.json"
-        expected_digest = "sha256:30abae9e2a51e2a4380311eabc8e363762fde55900ce06c768c950e0858b4ff1"
+        self.assertEqual("c9b44856168e80a0738342d0551c0f2ff64012c2", dsl_entry["revision"])
+        expected_ref = "https://wellmanifest.com/schemas/dsl/validation-layers.v1.json"
+        expected_digest = "sha256:07830b7e33a6e4d18b0fbdced7def27774f940f0b7bd5e43c1d119813418c82f"
         contracts = {item["ref"]: item["digest"] for item in dsl_entry["contracts"]}
         self.assertEqual(expected_digest, contracts.get(expected_ref))
 
