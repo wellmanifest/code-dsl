@@ -22,5 +22,56 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fee49679a8404e9dd86dd33163595310be503bd6",
+    "targetBranch": "main",
+    "outcome": "Add pinned symbol candidate fixture and read-only status assessment ensuring unverified symbols stay candidate and absent deployment is never PASS (CD-01).",
+    "nonGoals": [
+      "No live LLM calls, network dispatch, runtime deployment, or authority escalation."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 3,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add pinned symbol candidate fixture and read-only status assessment ensuring unverified symbols stay candidate and absent deployment is never PASS (CD-01).",
+      "components": [
+        {
+          "name": "contracts",
+          "paths": [
+            "examples/valid/symbol-candidate-pinned.code-dsl.json",
+            "src/code_dsl_candidate.py",
+            "tests/test_symbol_candidate.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add src/code_dsl_candidate.py (assess_symbol_candidate) and examples/valid/symbol-candidate-pinned.code-dsl.json."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the ticket commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m unittest discover -s tests -v"
+        ],
+        "evidence": "tests/test_symbol_candidate.py"
+      }
+    ]
+  }
 }
