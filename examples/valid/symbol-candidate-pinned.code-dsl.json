@@ -1,0 +1,159 @@
+{
+  "$schema": "https://wellmanifest.com/schemas/code-dsl/v1",
+  "schema": "wellmanifest.code/json/v1",
+  "documents": [
+    {
+      "kind": "workspace",
+      "workspaceId": "code://workspace/candidate-demo",
+      "rootUri": "file:///workspace/candidate-demo",
+      "locality": "local",
+      "git": {
+        "worktree": true,
+        "branch": "main",
+        "revision": "fedcba9876543210fedcba9876543210fedcba98",
+        "dirty": false
+      },
+      "languageServers": [
+        {
+          "serverId": "rust-analyzer",
+          "language": "rust",
+          "command": ["rust-analyzer"],
+          "transport": "stdio",
+          "version": "2026-08-10",
+          "configurationDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "limits": {
+        "maxLocalWorkspaces": 2,
+        "maxRemoteWorkspaces": 2,
+        "maxLanguagesPerWorkspace": 2,
+        "indexingTimeoutSeconds": 60,
+        "idleShutdownSeconds": 300
+      }
+    },
+    {
+      "kind": "query",
+      "queryId": "code://query/symbol-billing-actor",
+      "workspaceId": "code://workspace/candidate-demo",
+      "operation": "document_symbols",
+      "documentUri": "file:///workspace/candidate-demo/src/billing.rs",
+      "position": null,
+      "symbol": null,
+      "includeDeclaration": null,
+      "freshness": "cached_allowed",
+      "maxResults": 10
+    },
+    {
+      "kind": "query",
+      "queryId": "code://query/references-billing-actor",
+      "workspaceId": "code://workspace/candidate-demo",
+      "operation": "references",
+      "documentUri": "file:///workspace/candidate-demo/src/billing.rs",
+      "position": { "line": 10, "character": 4 },
+      "symbol": null,
+      "includeDeclaration": true,
+      "freshness": "cached_allowed",
+      "maxResults": 20
+    },
+    {
+      "kind": "snapshot",
+      "snapshotId": "code://snapshot/symbol-billing-actor-001",
+      "queryId": "code://query/symbol-billing-actor",
+      "workspaceId": "code://workspace/candidate-demo",
+      "operation": "document_symbols",
+      "status": "partial",
+      "incompleteReason": "candidate only; semantic match and deployment evidence are absent",
+      "producer": {
+        "binding": "lsp",
+        "protocolVersion": "3.17",
+        "serverId": "rust-analyzer",
+        "serverVersion": "2026-08-10",
+        "configurationDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "subject": {
+        "workspaceRevision": "fedcba9876543210fedcba9876543210fedcba98",
+        "dirty": false,
+        "documents": [
+          {
+            "artifactUri": "file:///workspace/candidate-demo/src/billing.rs",
+            "version": 1,
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "observedAt": "2026-12-24T08:00:00Z",
+      "stale": false,
+      "results": {
+        "symbols": [
+          {
+            "domainUri": "subactor://actor/billing",
+            "language": "rust",
+            "kind": "actor",
+            "qualifiedName": "billing::BillingActor",
+            "location": {
+              "artifactUri": "file:///workspace/candidate-demo/src/billing.rs",
+              "range": {
+                "start": { "line": 8, "character": 0 },
+                "end": { "line": 28, "character": 1 }
+              },
+              "domainUri": "subactor://actor/billing"
+            },
+            "references": [
+              "subactor://event/billing.v1.InvoiceCreated"
+            ],
+            "capabilities": [
+              "subactor://capability/payment-gateway"
+            ]
+          }
+        ],
+        "locations": [],
+        "diagnostics": [],
+        "hover": null
+      }
+    },
+    {
+      "kind": "snapshot",
+      "snapshotId": "code://snapshot/references-billing-actor-001",
+      "queryId": "code://query/references-billing-actor",
+      "workspaceId": "code://workspace/candidate-demo",
+      "operation": "references",
+      "status": "partial",
+      "incompleteReason": "candidate only; semantic match and deployment evidence are absent",
+      "producer": {
+        "binding": "lsp",
+        "protocolVersion": "3.17",
+        "serverId": "rust-analyzer",
+        "serverVersion": "2026-08-10",
+        "configurationDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "subject": {
+        "workspaceRevision": "fedcba9876543210fedcba9876543210fedcba98",
+        "dirty": false,
+        "documents": [
+          {
+            "artifactUri": "file:///workspace/candidate-demo/src/billing.rs",
+            "version": 1,
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "observedAt": "2026-12-24T08:00:01Z",
+      "stale": false,
+      "results": {
+        "symbols": [],
+        "locations": [
+          {
+            "artifactUri": "file:///workspace/candidate-demo/src/billing.rs",
+            "range": {
+              "start": { "line": 10, "character": 4 },
+              "end": { "line": 10, "character": 16 }
+            },
+            "domainUri": "subactor://actor/billing"
+          }
+        ],
+        "diagnostics": [],
+        "hover": null
+      }
+    }
+  ]
+}
