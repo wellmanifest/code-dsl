@@ -1,0 +1,212 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-code-dsl",
+  "repository": "https://github.com/wellmanifest/code-dsl",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_code_dsl_document",
+      "name": "validate_code_dsl_document",
+      "uri": "proc://wellmanifest-code-dsl/validate-document/v1",
+      "desc": "Validate an in-memory Code DSL 0.1 document set fail-closed without mutating workspace state.",
+      "effects": ["pure"],
+      "runtimeRef": "src/code_dsl_check.py:validate_document",
+      "tags": ["code-dsl", "validate", "conformance"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["data"],
+        "properties": {
+          "data": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "load_and_validate_code_dsl_file",
+      "name": "load_and_validate_code_dsl_file",
+      "uri": "proc://wellmanifest-code-dsl/load-and-validate-file/v1",
+      "desc": "Safely read a single regular non-symlink Code DSL JSON file and validate it fail-closed.",
+      "effects": ["read"],
+      "runtimeRef": "src/code_dsl_check.py:load_and_validate",
+      "tags": ["code-dsl", "validate", "file"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path"],
+        "properties": {
+          "path": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "object"}
+      }
+    },
+    {
+      "id": "discover_code_dsl_documents",
+      "name": "discover_code_dsl_documents",
+      "uri": "proc://wellmanifest-code-dsl/discover-documents/v1",
+      "desc": "Discover *.code-dsl.json document files under a target path without following symlinks.",
+      "effects": ["read"],
+      "runtimeRef": "src/code_dsl_check.py:discover",
+      "tags": ["code-dsl", "discover"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target"],
+        "properties": {
+          "target": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    },
+    {
+      "id": "validate_code_dsl_target",
+      "name": "validate_code_dsl_target",
+      "uri": "proc://wellmanifest-code-dsl/validate-target/v1",
+      "desc": "Discover and validate all Code DSL document sets under a file or directory target read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/code_dsl_check.py:validate_target",
+      "tags": ["code-dsl", "validate", "target"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target"],
+        "properties": {
+          "target": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array"
+      }
+    },
+    {
+      "id": "check_code_dsl_layers",
+      "name": "check_code_dsl_layers",
+      "uri": "proc://wellmanifest-code-dsl/check-layers/v1",
+      "desc": "Run the full Code DSL validation-layer registry contract, rule fixtures, and code audit read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/code_dsl_layers.py:check_layers",
+      "tags": ["code-dsl", "layers", "conformance"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root"],
+        "properties": {
+          "root": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "audit_code_dsl_codes",
+      "name": "audit_code_dsl_codes",
+      "uri": "proc://wellmanifest-code-dsl/audit-codes/v1",
+      "desc": "Compare emitted CODE-* literals in src/*.py against registered validation-layer rules bidirectionally.",
+      "effects": ["read"],
+      "runtimeRef": "src/code_dsl_layers.py:audit_codes",
+      "tags": ["code-dsl", "layers", "audit"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["root", "registry"],
+        "properties": {
+          "root": {"type": "string"},
+          "registry": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "emitted",
+          "registered",
+          "unregistered",
+          "declaredUnregistered",
+          "unexpected",
+          "unresolved",
+          "unemittedRules"
+        ],
+        "properties": {
+          "emitted": {"type": "array", "items": {"type": "string"}},
+          "registered": {"type": "array", "items": {"type": "string"}},
+          "unregistered": {"type": "array", "items": {"type": "string"}},
+          "declaredUnregistered": {"type": "array", "items": {"type": "string"}},
+          "unexpected": {"type": "array", "items": {"type": "string"}},
+          "unresolved": {"type": "array", "items": {"type": "string"}},
+          "unemittedRules": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    {
+      "id": "assess_code_dsl_symbol_candidate",
+      "name": "assess_code_dsl_symbol_candidate",
+      "uri": "proc://wellmanifest-code-dsl/assess-symbol-candidate/v1",
+      "desc": "Classify a pinned Code DSL symbol candidate read-only without claiming absent deployment as PASS or granting execution authority.",
+      "effects": ["pure"],
+      "runtimeRef": "src/code_dsl_candidate.py:assess_symbol_candidate",
+      "tags": ["code-dsl", "symbol", "candidate", "cd-01"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document_set"],
+        "properties": {
+          "document_set": {"type": "object"},
+          "semantic_match_verified": {"type": "boolean"},
+          "deployment_verified": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "symbol",
+          "references",
+          "workspace_revision",
+          "semantic_match_verified",
+          "deployment_status",
+          "pass_claimed",
+          "execution_authority",
+          "finding_count"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "invalid",
+              "missing_symbol",
+              "ambiguous",
+              "unpinned",
+              "missing_references",
+              "candidate",
+              "verified_no_deployment",
+              "verified_deployed"
+            ]
+          },
+          "symbol": {"type": ["string", "null"]},
+          "references": {"type": "array", "items": {"type": "string"}},
+          "workspace_revision": {"type": ["string", "null"]},
+          "semantic_match_verified": {"type": "boolean"},
+          "deployment_status": {
+            "type": "string",
+            "enum": ["NOT_DEPLOYED", "DEPLOYED_UNVERIFIED_MATCH", "DEPLOYED"]
+          },
+          "pass_claimed": {"type": "boolean"},
+          "execution_authority": {"const": false},
+          "finding_count": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  ]
+}
