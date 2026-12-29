@@ -20,5 +20,60 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "0c873f0251cc31602a2ff9d6d20cd56851037cea",
+    "targetBranch": "main",
+    "outcome": "Publish versioned, host-path-free criterion evidence docs/evidence/PR-16.json for wellmanifest/code-dsl/cd-01#primary:bf37a4b65351e835 referencing independently verified PR #16 and pinned fixture/source/test SHA-256 digests, without modifying code or granting acceptance/execution authority.",
+    "nonGoals": [
+      "Modifying src/*, examples/*, tests/*, or manifest-pinned files.",
+      "Granting acceptance_granted or execution_authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Store strict JSON evidence matching wellmanifest.urg/criterion-evidence-record/v1alpha1 at docs/evidence/PR-16.json without self-referential evidence_sha256.",
+      "components": [
+        {
+          "name": "cd-01-evidence",
+          "paths": [
+            "docs/evidence/PR-16.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q"
+        ],
+        "evidence": "docs/evidence/PR-16.json"
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "docs/evidence/PR-16.json"
+      }
+    ]
+  }
 }
