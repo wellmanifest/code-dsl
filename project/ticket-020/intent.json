@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "close-dockuri-output-schemas",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "spec/dockuri.json",
+    "tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "de961b9ef0935eb429a94acf296e491fc59d3848",
+    "targetBranch": "main",
+    "outcome": "Close the four non-closed outputSchema entries in spec/dockuri.json and assert recursive outputSchema closure across all seven operations in tests/test_dockuri_manifest.py.",
+    "nonGoals": [
+      "No edits to runtime src/*.py files.",
+      "No execution, import, merge, or acceptance authority granted."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Replace 3 open_array and 1 bare_object outputSchemas in spec/dockuri.json with closed JSON Schemas matching Finding, (paths, findings), and LayerReport shapes; verify closure recursively in tests/test_dockuri_manifest.py.",
+      "components": [
+        {
+          "name": "code-dsl-dockuri-catalog",
+          "paths": [
+            "spec/dockuri.json",
+            "tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_dockuri_manifest.py' -v",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-020/README.md"
+      }
+    ]
+  }
+}
