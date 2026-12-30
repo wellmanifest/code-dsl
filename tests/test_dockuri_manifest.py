@@ -45,6 +45,38 @@ def _load_module_from_path(rel_path: str):
 
 
 class CodeDslDockuriManifestTests(unittest.TestCase):
+    def _assert_closed_output_schema(self, schema: Any, label: str) -> None:
+        self.assertIsInstance(schema, dict, label)
+        self.assertTrue(schema, label)
+        for kw in ("anyOf", "oneOf"):
+            branches = schema.get(kw)
+            if isinstance(branches, list) and branches:
+                for idx, branch in enumerate(branches):
+                    self._assert_closed_output_schema(branch, f"{label}.{kw}[{idx}]")
+                return
+        schema_type = schema.get("type")
+        type_list = (
+            schema_type
+            if isinstance(schema_type, list)
+            else ([schema_type] if schema_type is not None else [])
+        )
+        if "object" in type_list:
+            self.assertTrue("properties" in schema or "required" in schema, f"{label} bare object")
+            additional = schema.get("additionalProperties")
+            self.assertTrue(
+                additional is False or (isinstance(additional, dict) and bool(additional)),
+                f"{label} open object",
+            )
+            for prop_name, prop_schema in schema.get("properties", {}).items():
+                self._assert_closed_output_schema(prop_schema, f"{label}.{prop_name}")
+        if "array" in type_list:
+            self.assertIsInstance(schema.get("items"), dict, f"{label} open array")
+            self._assert_closed_output_schema(schema["items"], f"{label}.items")
+        self.assertTrue(
+            type_list or "const" in schema or "enum" in schema,
+            f"{label} unconstrained",
+        )
+
     def test_manifest_is_closed_pure_and_non_authoritative(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
         self.assertEqual(manifest["schema"], "wellmanifest.dockuri/manifest/v1")
@@ -67,6 +99,7 @@ class CodeDslDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}), op["effects"])
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_output_schema(op.get("outputSchema"), f"{op['id']}.outputSchema")
 
         by_id = {op["id"]: op for op in ops}
 
